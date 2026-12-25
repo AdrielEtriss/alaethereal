@@ -1,0 +1,22 @@
+[
+    {
+        "id": "demo-chapter-one",
+        "date": "2026-12-01",
+        "title": "New Demo and Steam Page Update",
+        "intro": "The technical demo is gone. In its place is the actual first half of Chapter One. Try it, let us know what you liked, and report any bugs you find so we can fix them and make the game better.",
+        "changes": {
+            "Added": [
+                "First half of Chapter One, playable in the demo",
+                "9 languages to try. They all still need proofreading, so join our Discord if you would like to help"
+            ],
+            "Changed": [
+                "Lots of fixes, changes and upgrades since the technical demo",
+                "Updated Steam page"
+            ],
+            "Removed": [
+                "Technical demo"
+            ]
+        },
+        "link": "https://store.steampowered.com/news/app/3156670/view/694278903563291367"
+    }
+]
