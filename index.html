@@ -1177,7 +1177,7 @@
         // `badge` shows a small label on the tab (e.g. "Soon", "WIP"); leave it out for released games.
         // `sections` fills the side submenu (optional); each one needs a matching
         // <div class="game-section" data-section="..."> in the panel. The first one opens by default.
-        // `images` fills the panel's gallery (optional).
+        // Screenshots of a panel with a gallery are listed in gallery/<game id>.json.
         const games = [
             {
                 id: 'path-of-sorrow',
@@ -1185,11 +1185,7 @@
                 sections: [
                     { id: 'info', title: 'Game Info' },
                     { id: 'updates', title: 'Updates' }
-                ],
-                images: [1, 2, 3, 4, 5, 6].map(n => ({
-                    thumb: `img/pathofsorrow/shot${n}-thumb.webp`,
-                    full: `img/pathofsorrow/shot${n}.webp`
-                }))
+                ]
             },
             { id: 'project-2', title: 'Project II', badge: 'Coming Soon' },
             { id: 'project-3', title: 'Project III', badge: 'WIP' }
@@ -1229,7 +1225,7 @@
             });
             menu.appendChild(tab);
 
-            if (game.images) buildGallery(game);
+            if (getPanel(game.id).querySelector('.gallery')) buildGallery(game);
         });
 
         function getPanel(gameId) {
@@ -1345,16 +1341,27 @@
         window.addEventListener('hashchange', showRoute);
 
         // ----- Gallery -----
-        function buildGallery(game) {
+        async function buildGallery(game) {
             const panel = getPanel(game.id);
             const container = panel.querySelector('.gallery-container');
 
-            game.images.forEach((img, i) => {
+            let images = [];
+            try {
+                const response = await fetch(`gallery/${game.id}.json`);
+                if (!response.ok) throw new Error(response.status);
+                images = await response.json();
+            } catch (e) { /* shown like an empty gallery */ }
+            if (!images.length) {
+                container.append(createElement('p', 'updates-empty', 'No screenshots to show right now.'));
+                return;
+            }
+
+            images.forEach((img, i) => {
                 const item = document.createElement('button');
                 item.className = 'gallery-item';
                 item.setAttribute('aria-label', `Open screenshot ${i + 1}`);
                 item.innerHTML = `<img src="${img.thumb}" alt="Screenshot ${i + 1}" loading="lazy" width="560" height="315">`;
-                item.addEventListener('click', () => openLightbox(game.images, i));
+                item.addEventListener('click', () => openLightbox(images, i));
                 container.appendChild(item);
             });
 
