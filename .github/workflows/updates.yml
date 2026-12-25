@@ -1,0 +1,56 @@
+# Runs when updates/<game>.json changes on main: creates the share pages,
+# publishes them and announces new updates on Discord.
+# Needs the repository secret DISCORD_WEBHOOK_URL.
+name: Updates
+
+on:
+  push:
+    branches: [main]
+    paths: ['updates/*.json']
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'Update to announce, e.g. path-of-sorrow/demo-chapter-one'
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: updates
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create share pages
+        run: node tools/build-updates.js
+
+      - name: Publish share pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add updates
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Create update share pages"
+          git push
+          # Pushes made by a workflow do not rebuild GitHub Pages on their own
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      - name: Announce on Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          UPDATE: ${{ inputs.update }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$UPDATE" ]; then
+            node tools/post-updates.js only "$UPDATE"
+          else
+            node tools/post-updates.js since "$BEFORE"
+          fi
