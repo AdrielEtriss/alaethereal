@@ -11,7 +11,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="A la Ethereal – Path of Sorrow and Pleasure">
     <meta property="og:description" content="Adult action RPG with harem building. Wishlist on Steam, get early builds on Patreon.">
-    <meta property="og:image" content="https://adrieletriss.github.io/alaethereal/img/og-image.jpg">
+    <meta property="og:image" content="https://alaethereal.com/img/pathofsorrow/share.jpg">
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="preload" as="image" href="img/pathofsorrow/logo.webp">
@@ -223,6 +223,129 @@
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: none; }
+        }
+
+        /* Game Submenu - Left Side */
+        .sub-menu {
+            position: fixed;
+            left: 20px;
+            top: 90px;
+            width: 190px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--panel);
+            z-index: 100;
+        }
+
+            .sub-menu[hidden] {
+                display: none;
+            }
+
+            .sub-menu a {
+                padding: 11px 14px;
+                border-radius: 8px;
+                border-left: 3px solid transparent;
+                color: var(--text-soft);
+                text-decoration: none;
+                font-size: 0.95rem;
+                transition: all 0.25s ease;
+            }
+
+                .sub-menu a:hover {
+                    color: #fff;
+                    background: rgba(255, 255, 255, 0.05);
+                }
+
+                .sub-menu a.active {
+                    color: #fff;
+                    font-weight: 600;
+                    border-left-color: var(--accent);
+                    background: rgba(102, 126, 234, 0.18);
+                }
+
+        .game-section {
+            display: none;
+        }
+
+            .game-section.active {
+                display: block;
+                animation: fadeIn 0.4s ease;
+            }
+
+        /* Updates */
+        .update {
+            background: rgba(30, 35, 50, 0.8);
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 24px;
+            scroll-margin-top: 90px;
+        }
+
+            .update.highlight {
+                border-color: var(--accent);
+            }
+
+            .update h3 {
+                font-size: 1.4rem;
+                margin: 6px 0 12px;
+            }
+
+            .update h4 {
+                color: #b8c2ff;
+                margin: 20px 0 8px;
+            }
+
+            .update p,
+            .update li {
+                color: #ddd;
+                line-height: 1.7;
+            }
+
+            .update ul {
+                padding-left: 20px;
+            }
+
+                .update li::marker {
+                    color: var(--accent);
+                }
+
+        .update-meta {
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        .update-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+            .update-actions > * {
+                padding: 10px 18px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: rgba(255, 255, 255, 0.05);
+                color: #fff;
+                font-size: 0.9rem;
+                text-decoration: none;
+                cursor: pointer;
+                transition: border-color 0.25s ease;
+            }
+
+                .update-actions > *:hover {
+                    border-color: var(--accent);
+                }
+
+        .updates-empty {
+            text-align: center;
+            color: var(--text-soft);
+            padding: 40px 0;
         }
 
         /* Logo Banner */
@@ -729,7 +852,23 @@
             outline-offset: 3px;
         }
 
+        /* Below this width the submenu needs its own space next to the content */
+        @media (min-width: 1025px) and (max-width: 1900px) {
+            .sub-menu:not([hidden]) ~ .game-panel {
+                padding-left: 210px;
+            }
+        }
+
         @media (max-width: 1024px) {
+            .sub-menu {
+                position: static;
+                width: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                margin-bottom: 24px;
+            }
+
             .social-buttons {
                 position: static;
                 flex-direction: row;
@@ -791,8 +930,13 @@
                 height: 100px;
             }
 
-            .info-box {
+            .info-box,
+            .update {
                 padding: 22px 18px;
+            }
+
+            .update {
+                scroll-margin-top: 150px;
             }
 
             .gallery {
@@ -858,6 +1002,9 @@
     <!-- Main Page -->
     <main class="main-page" id="mainPage">
 
+        <!-- Game Submenu - Left Side, generated from the `sections` of the selected game -->
+        <nav class="sub-menu" id="subMenu" aria-label="Game sections" hidden></nav>
+
         <!-- Social Buttons - Right Side -->
         <div class="social-buttons">
             <a href="https://discord.com/invite/kVPJptyjTH" class="social-btn" target="_blank" rel="noopener" title="Discord">
@@ -872,88 +1019,97 @@
         </div>
 
         <!-- ===== Game: Path of Sorrow and Pleasure ===== -->
-        <section class="game-panel" id="path-of-sorrow">
-            <div class="logo-banner">
-                <img src="img/pathofsorrow/logo.webp" alt="Path of Sorrow and Pleasure" width="1600" height="517">
-            </div>
-
-            <div class="platform-buttons">
-                <a href="https://store.steampowered.com/app/3156670/Path_of_Sorrow_and_Pleasure/?beta=1" class="platform-link" target="_blank" rel="noopener">
-                    <span class="platform-btn"><img src="img/steam.webp" alt="" width="120" height="120"></span>
-                    Steam
-                </a>
-                <a href="https://www.patreon.com/cw/AEGamesX" class="platform-link" target="_blank" rel="noopener">
-                    <span class="platform-btn patreon">
-                        <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
-                            <circle cx="15" cy="9.5" r="6.5" />
-                            <rect x="3" y="3" width="3.5" height="18" rx="0.5" />
-                        </svg>
-                    </span>
-                    Patreon
-                </a>
-            </div>
-
-            <div class="about">
-                <p class="tagline">
-                    As Roderick, you'll embark on an epic quest to reclaim your lost memories while battling dark forces, expanding your harem of loyal companions, and uncovering mysteries hidden within your past — and much more awaits!
-                </p>
-                <div class="genre-pills">
-                    <span>Adult Action RPG</span>
-                    <span>Harem Building</span>
-                    <span>Indie</span>
+        <section class="game-panel" data-game="path-of-sorrow">
+            <!-- Game Info -->
+            <div class="game-section" data-section="info">
+                <div class="logo-banner">
+                    <img src="img/pathofsorrow/logo.webp" alt="Path of Sorrow and Pleasure" width="1600" height="517">
                 </div>
 
-                <div class="info-box">
-                    <h3>✦ Story ✦</h3>
-                    <p>
-                        Step into the boots of Roderick, a daring adventurer, and embark on a journey filled with challenges, both grim and heartwarming. As Roderick travels through a world threatened by a mysterious dark force, he encounters not only fierce enemies but also moments of kindness and joy. Along the way, he gains loyal allies, each bringing their own skills and stories, working together to stand against the looming darkness that threatens to engulf the world.
-                    </p>
-                    <p style="margin-top: 14px;">
-                        Face perilous trials, make life-changing decisions, and form bonds that will be tested in the heat of battle. The fate of the world rests on Roderick and his companions as they fight to uncover the true nature of the evil they face. Can you lead Roderick and his allies to victory? The world's future is in your hands.
-                    </p>
+                <div class="platform-buttons">
+                    <a href="https://store.steampowered.com/app/3156670/Path_of_Sorrow_and_Pleasure/?beta=1" class="platform-link" target="_blank" rel="noopener">
+                        <span class="platform-btn"><img src="img/steam.webp" alt="" width="120" height="120"></span>
+                        Steam
+                    </a>
+                    <a href="https://www.patreon.com/cw/AEGamesX" class="platform-link" target="_blank" rel="noopener">
+                        <span class="platform-btn patreon">
+                            <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                                <circle cx="15" cy="9.5" r="6.5" />
+                                <rect x="3" y="3" width="3.5" height="18" rx="0.5" />
+                            </svg>
+                        </span>
+                        Patreon
+                    </a>
                 </div>
 
-                <div class="info-box">
-                    <h3>⚔ Features ⚔</h3>
-                    <div class="features">
-                        <div class="feature">
-                            <h4>Action RPG Combat</h4>
-                            <p>Dynamic, skill-driven battles that keep you on your toes.</p>
-                        </div>
-                        <div class="feature">
-                            <h4>Character Development</h4>
-                            <p>Grow Roderick and his companions through choices and experience.</p>
-                        </div>
-                        <div class="feature">
-                            <h4>Story Choices</h4>
-                            <p>Branching decisions that shape the fate of the world around you.</p>
-                        </div>
-                        <div class="feature">
-                            <h4>Animated Scenes</h4>
-                            <p>A variety of fully animated, mature scenes.</p>
-                        </div>
-                        <div class="feature">
-                            <h4>Relationship System</h4>
-                            <p>Build deep bonds with your companions — every interaction matters.</p>
-                        </div>
-                        <div class="feature">
-                            <h4>Reputation System</h4>
-                            <p>Your deeds echo across the land. Hero or villain — you decide.</p>
+                <div class="about">
+                    <p class="tagline">
+                        As Roderick, you'll embark on an epic quest to reclaim your lost memories while battling dark forces, expanding your harem of loyal companions, and uncovering mysteries hidden within your past — and much more awaits!
+                    </p>
+                    <div class="genre-pills">
+                        <span>Adult Action RPG</span>
+                        <span>Harem Building</span>
+                        <span>Indie</span>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>✦ Story ✦</h3>
+                        <p>
+                            Step into the boots of Roderick, a daring adventurer, and embark on a journey filled with challenges, both grim and heartwarming. As Roderick travels through a world threatened by a mysterious dark force, he encounters not only fierce enemies but also moments of kindness and joy. Along the way, he gains loyal allies, each bringing their own skills and stories, working together to stand against the looming darkness that threatens to engulf the world.
+                        </p>
+                        <p style="margin-top: 14px;">
+                            Face perilous trials, make life-changing decisions, and form bonds that will be tested in the heat of battle. The fate of the world rests on Roderick and his companions as they fight to uncover the true nature of the evil they face. Can you lead Roderick and his allies to victory? The world's future is in your hands.
+                        </p>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>⚔ Features ⚔</h3>
+                        <div class="features">
+                            <div class="feature">
+                                <h4>Action RPG Combat</h4>
+                                <p>Dynamic, skill-driven battles that keep you on your toes.</p>
+                            </div>
+                            <div class="feature">
+                                <h4>Character Development</h4>
+                                <p>Grow Roderick and his companions through choices and experience.</p>
+                            </div>
+                            <div class="feature">
+                                <h4>Story Choices</h4>
+                                <p>Branching decisions that shape the fate of the world around you.</p>
+                            </div>
+                            <div class="feature">
+                                <h4>Animated Scenes</h4>
+                                <p>A variety of fully animated, mature scenes.</p>
+                            </div>
+                            <div class="feature">
+                                <h4>Relationship System</h4>
+                                <p>Build deep bonds with your companions — every interaction matters.</p>
+                            </div>
+                            <div class="feature">
+                                <h4>Reputation System</h4>
+                                <p>Your deeds echo across the land. Hero or villain — you decide.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <h2 class="section-title">Screenshots</h2>
+                <div class="gallery">
+                    <button class="gallery-nav prev" aria-label="Scroll left">‹</button>
+                    <div class="gallery-container"></div>
+                    <button class="gallery-nav next" aria-label="Scroll right">›</button>
+                </div>
             </div>
 
-            <h2 class="section-title">Screenshots</h2>
-            <div class="gallery">
-                <button class="gallery-nav prev" aria-label="Scroll left">‹</button>
-                <div class="gallery-container"></div>
-                <button class="gallery-nav next" aria-label="Scroll right">›</button>
+            <!-- Updates, loaded from updates/path-of-sorrow.json -->
+            <div class="game-section" data-section="updates">
+                <h2 class="section-title">Updates</h2>
+                <div class="updates-list"></div>
             </div>
         </section>
 
         <!-- ===== Upcoming project 2 ===== -->
-        <section class="game-panel" id="project-2">
+        <section class="game-panel" data-game="project-2">
             <div class="coming-soon">
                 <div class="coming-soon-content">
                     <span class="status">Coming Soon</span>
@@ -965,7 +1121,7 @@
         </section>
 
         <!-- ===== Upcoming project 3 ===== -->
-        <section class="game-panel" id="project-3">
+        <section class="game-panel" data-game="project-3">
             <div class="coming-soon">
                 <div class="coming-soon-content">
                     <span class="status">Work in Progress</span>
@@ -992,13 +1148,19 @@
     </div>
 
     <script>
-        // Game menu: add a new game here and a matching <section class="game-panel" id="..."> above.
+        // Game menu: add a new game here and a matching <section class="game-panel" data-game="..."> above.
         // `badge` shows a small label on the tab (e.g. "Soon", "WIP"); leave it out for released games.
+        // `sections` fills the side submenu (optional); each one needs a matching
+        // <div class="game-section" data-section="..."> in the panel. The first one opens by default.
         // `images` fills the panel's gallery (optional).
         const games = [
             {
                 id: 'path-of-sorrow',
                 title: 'Path of Sorrow and Pleasure',
+                sections: [
+                    { id: 'info', title: 'Game Info' },
+                    { id: 'updates', title: 'Updates' }
+                ],
                 images: [1, 2, 3, 4, 5, 6].map(n => ({
                     thumb: `img/pathofsorrow/shot${n}-thumb.webp`,
                     full: `img/pathofsorrow/shot${n}.webp`
@@ -1038,29 +1200,122 @@
                 tab.appendChild(badge);
             }
             tab.addEventListener('click', () => {
-                history.replaceState(null, '', '#' + game.id);
-                showGame(game.id);
-                window.scrollTo({ top: 0 });
+                location.hash = game.id;
             });
             menu.appendChild(tab);
 
             if (game.images) buildGallery(game);
         });
 
-        function showGame(id) {
-            if (!games.some(g => g.id === id)) id = games[0].id;
-            document.querySelectorAll('.game-panel').forEach(p => p.classList.toggle('active', p.id === id));
-            document.querySelectorAll('.game-tab').forEach(t => t.classList.toggle('active', t.dataset.game === id));
-            const game = games.find(g => g.id === id);
-            document.title = 'A la Ethereal – ' + game.title;
+        function getPanel(gameId) {
+            return document.querySelector(`.game-panel[data-game="${gameId}"]`);
         }
 
-        showGame(location.hash.slice(1));
-        window.addEventListener('hashchange', () => showGame(location.hash.slice(1)));
+        // Address format: #game, #game/section or #game/updates/update-id
+        function showRoute() {
+            const [gameId, sectionId, itemId] = location.hash.slice(1).split('/');
+            const game = games.find(g => g.id === gameId) || games[0];
+            const sections = game.sections || [];
+            const section = sections.find(s => s.id === sectionId) || sections[0];
+            const panel = getPanel(game.id);
+
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.toggle('active', p === panel));
+            document.querySelectorAll('.game-tab').forEach(t => t.classList.toggle('active', t.dataset.game === game.id));
+            panel.querySelectorAll('.game-section').forEach(s => s.classList.toggle('active', s.dataset.section === section.id));
+
+            const subMenu = document.getElementById('subMenu');
+            subMenu.hidden = !sections.length;
+            subMenu.replaceChildren(...sections.map(s => {
+                const link = createElement('a', s === section ? 'active' : '', s.title);
+                link.href = `#${game.id}/${s.id}`;
+                if (s === section) link.setAttribute('aria-current', 'page');
+                return link;
+            }));
+
+            document.title = 'A la Ethereal – ' + game.title + (section && section !== sections[0] ? ' – ' + section.title : '');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (section && section.id === 'updates') showUpdates(game, itemId);
+        }
+
+        function createElement(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text) element.textContent = text;
+            return element;
+        }
+
+        // ----- Updates -----
+        const loadedUpdates = {};
+
+        async function showUpdates(game, itemId) {
+            const list = getPanel(game.id).querySelector('.updates-list');
+            if (!loadedUpdates[game.id]) {
+                try {
+                    const response = await fetch(`updates/${game.id}.json`);
+                    if (!response.ok) throw new Error(response.status);
+                    const updates = await response.json();
+                    updates.sort((a, b) => b.date.localeCompare(a.date));
+                    list.replaceChildren(...updates.map(u => buildUpdate(game, u)));
+                    if (!updates.length) list.append(createElement('p', 'updates-empty', 'No updates yet.'));
+                    loadedUpdates[game.id] = true;
+                } catch (e) {
+                    list.replaceChildren(createElement('p', 'updates-empty', 'Updates could not be loaded. Please try again later.'));
+                }
+            }
+
+            list.querySelectorAll('.update').forEach(u => u.classList.toggle('highlight', u.dataset.update === itemId));
+            const target = list.querySelector('.update.highlight');
+            if (target) target.scrollIntoView({ behavior: 'instant' });
+        }
+
+        function buildUpdate(game, update) {
+            const article = createElement('article', 'update');
+            article.dataset.update = update.id;
+
+            const date = new Date(update.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            article.append(
+                createElement('div', 'update-meta', [date, update.version].filter(Boolean).join(' · ')),
+                createElement('h3', '', update.title)
+            );
+            if (update.intro) article.append(createElement('p', '', update.intro));
+
+            Object.entries(update.changes || {}).forEach(([name, items]) => {
+                const ul = createElement('ul');
+                ul.append(...items.map(item => createElement('li', '', item)));
+                article.append(createElement('h4', '', name), ul);
+            });
+
+            const actions = createElement('div', 'update-actions');
+            const copy = createElement('button', '', 'Copy link for Discord');
+            copy.addEventListener('click', async () => {
+                // The share page (tools/build-updates.js) gives the link its own preview
+                const url = new URL(`updates/${game.id}/${update.id}/`, location.href).href;
+                try {
+                    await navigator.clipboard.writeText(url);
+                    copy.textContent = 'Link copied!';
+                    setTimeout(() => copy.textContent = 'Copy link for Discord', 2000);
+                } catch (e) {
+                    prompt('Copy this link:', url);
+                }
+            });
+            actions.append(copy);
+            if (update.link) {
+                const link = createElement('a', '', 'Read on Steam');
+                link.href = update.link;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                actions.append(link);
+            }
+            article.append(actions);
+            return article;
+        }
+
+        showRoute();
+        window.addEventListener('hashchange', showRoute);
 
         // ----- Gallery -----
         function buildGallery(game) {
-            const panel = document.getElementById(game.id);
+            const panel = getPanel(game.id);
             const container = panel.querySelector('.gallery-container');
 
             game.images.forEach((img, i) => {
