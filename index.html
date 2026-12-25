@@ -314,7 +314,32 @@
                     color: var(--accent);
                 }
 
+        .copy-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px;
+            border: none;
+            border-radius: 6px;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+            transition: color 0.25s ease;
+        }
+
+            .copy-link:hover {
+                color: #fff;
+            }
+
+            .copy-link svg {
+                width: 16px;
+                height: 16px;
+            }
+
         .update-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             color: var(--text-soft);
             font-size: 0.9rem;
         }
@@ -1273,10 +1298,9 @@
             article.dataset.update = update.id;
 
             const date = new Date(update.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-            article.append(
-                createElement('div', 'update-meta', [date, update.version].filter(Boolean).join(' · ')),
-                createElement('h3', '', update.title)
-            );
+            const meta = createElement('div', 'update-meta', [date, update.version].filter(Boolean).join(' · '));
+            meta.append(buildCopyLink(game, update));
+            article.append(meta, createElement('h3', '', update.title));
             if (update.intro) article.append(createElement('p', '', update.intro));
 
             Object.entries(update.changes || {}).forEach(([name, items]) => {
@@ -1285,29 +1309,36 @@
                 article.append(createElement('h4', '', name), ul);
             });
 
-            const actions = createElement('div', 'update-actions');
-            const copy = createElement('button', '', 'Copy link for Discord');
-            copy.addEventListener('click', async () => {
-                // The share page (tools/build-updates.js) gives the link its own preview
-                const url = new URL(`updates/${game.id}/${update.id}/`, location.href).href;
-                try {
-                    await navigator.clipboard.writeText(url);
-                    copy.textContent = 'Link copied!';
-                    setTimeout(() => copy.textContent = 'Copy link for Discord', 2000);
-                } catch (e) {
-                    prompt('Copy this link:', url);
-                }
-            });
-            actions.append(copy);
             if (update.link) {
+                const actions = createElement('div', 'update-actions');
                 const link = createElement('a', '', 'Read on Steam');
                 link.href = update.link;
                 link.target = '_blank';
                 link.rel = 'noopener';
                 actions.append(link);
+                article.append(actions);
             }
-            article.append(actions);
             return article;
+        }
+
+        function buildCopyLink(game, update) {
+            const button = createElement('button', 'copy-link');
+            button.title = 'Copy link';
+            button.setAttribute('aria-label', 'Copy link to this update');
+            button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span role="status"></span>';
+            const status = button.querySelector('span');
+            button.addEventListener('click', async () => {
+                // The share page (tools/build-updates.js) gives the link its own preview
+                const url = new URL(`updates/${game.id}/${update.id}/`, location.href).href;
+                try {
+                    await navigator.clipboard.writeText(url);
+                    status.textContent = 'Link copied';
+                    setTimeout(() => status.textContent = '', 2000);
+                } catch (e) {
+                    prompt('Copy this link:', url);
+                }
+            });
+            return button;
         }
 
         showRoute();

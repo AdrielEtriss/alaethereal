@@ -1,15 +1,13 @@
 // Creates one small share page per update, so a link pasted into Discord shows its own preview.
-// Run after every change of updates/<game>.json:   node tools/build-updates.js
+// GitHub runs this by itself when updates/<game>.json changes (.github/workflows/updates.yml).
+// To check an update locally first:   node tools/build-updates.js
 //
 // Fields of an update: id (used in the link, never change it later), date (YYYY-MM-DD), title,
 // and optionally version, intro, changes ({ "Added": [...], "Fixed": [...] }), link, image.
 const fs = require('fs');
 const path = require('path');
+const { SITE, GAMES } = require('./site');
 
-const SITE = 'https://alaethereal.com/';
-const GAMES = {
-    'path-of-sorrow': { title: 'Path of Sorrow and Pleasure', image: 'img/pathofsorrow/share.jpg' }
-};
 const MAX_DESCRIPTION = 300;
 
 const root = path.join(__dirname, '..');
